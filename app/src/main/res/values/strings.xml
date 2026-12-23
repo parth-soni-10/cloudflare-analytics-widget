@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Cloudflare Analytics</string>
+    <string name="widget_label">Cloudflare Analytics</string>
+    <string name="widget_description">Today\'s page views, a 7-day traffic chart and links to your Cloudflare Web Analytics sites.</string>
+
+    <string name="settings_subtitle">Home-screen widget for your Cloudflare Web Analytics.</string>
+    <string name="section_token">Cloudflare API token</string>
+    <string name="token_state_set">Token: set</string>
+    <string name="token_state_not_set">Token: not set</string>
+    <string name="token_helper">Stored only in this app\'s private storage. It is never logged or shared.</string>
+    <string name="token_hint">Paste token</string>
+    <string name="save_token">Save token</string>
+    <string name="clear_token">Clear</string>
+
+    <string name="section_site">Site on page 1</string>
+    <string name="sites_note_loaded">List from your Cloudflare Web Analytics account.</string>
+    <string name="sites_note_empty">No sites yet. Save a valid token and tap Refresh now.</string>
+
+    <string name="section_status">Update</string>
+    <string name="last_updated_never">Last updated: never</string>
+    <string name="last_updated">Last updated: %1$s</string>
+    <string name="refresh_now">Refresh now</string>
+    <string name="toast_token_saved">Token saved. Fetching your Cloudflare data…</string>
+    <string name="toast_enter_token">Paste a token first.</string>
+    <string name="toast_token_cleared">Token removed from this device.</string>
+    <string name="status_idle">Not refreshed in this session.</string>
+    <string name="status_refreshing">Refreshing…</string>
+    <string name="status_updated">Updated from Cloudflare.</string>
+    <string name="status_no_token">Token not set.</string>
+    <string name="status_failed">Refresh failed: %1$s</string>
+</resources>

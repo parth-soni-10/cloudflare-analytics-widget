@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Card palette. The card is deep navy in both light and dark themes, so it
+         reads the same on any wallpaper. -->
+    <color name="card_bg">#0E1A2B</color>
+    <color name="card_surface">#16263D</color>
+    <color name="card_ink">#FFF4DC</color>
+    <color name="accent_amber">#FFC857</color>
+    <color name="accent_teal">#5FE3C0</color>
+    <color name="ink">#1B1405</color>
+</resources>

@@ -1,0 +1,17 @@
+# Gradle
+.gradle/
+.kotlin/
+build/
+**/build/
+local.properties
+
+# IDE
+.idea/
+*.iml
+.DS_Store
+
+# Secrets: never commit tokens or env files
+gh-token.txt
+*.env
+.env
+.env.*

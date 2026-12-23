@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.CfWidget" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/accent_amber</item>
+        <item name="colorOnPrimary">@color/ink</item>
+        <item name="colorPrimaryContainer">@color/card_surface</item>
+        <item name="colorOnPrimaryContainer">@color/card_ink</item>
+        <item name="colorSecondary">@color/accent_teal</item>
+        <item name="colorOnSecondary">@color/card_bg</item>
+        <item name="colorSecondaryContainer">@color/accent_teal</item>
+        <item name="colorOnSecondaryContainer">@color/card_bg</item>
+        <item name="android:windowBackground">?attr/colorSurface</item>
+    </style>
+</resources>
