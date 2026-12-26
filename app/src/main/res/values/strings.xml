@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Cloudflare Analytics</string>
-    <string name="widget_label">Cloudflare Analytics</string>
     <string name="widget_description">Today\'s page views, a 7-day traffic chart and links to your Cloudflare Web Analytics sites.</string>
 
     <string name="settings_subtitle">Home-screen widget for your Cloudflare Web Analytics.</string>

@@ -1,6 +1,6 @@
 # Cloudflare Analytics Widget
 
-A small Android home-screen widget that shows real Cloudflare Web Analytics numbers for the sites in Parth Soni's Cloudflare account. One rounded card, three pages, one settings screen. Built with Kotlin and Jetpack Glance. Debug build only.
+A small Android home-screen widget that shows real Cloudflare Web Analytics numbers for the sites in Parth Soni's Cloudflare account. One rounded card, three pages, one settings screen. Built with Kotlin and Jetpack Glance. The published APK is the debug build type, signed with the Android debug key.
 
 The card art is a pixel cloud over a rising bar chart. It is drawn in this app as a vector drawable (`ic_pixel_cloud.xml`) and used both on the card and in the app icon. No brand mark is copied.
 
@@ -18,7 +18,7 @@ The card art is a pixel cloud over a rising bar chart. It is drawn in this app a
 
 A home-screen widget cannot receive finger-drag events, and Jetpack Glance has no swipe gesture for app widgets. **A real swipe is not possible in Glance.** Instead, tap the small `‹` and `›` chevrons or the three dots at the bottom of the card. The left chevron goes to the previous page, the right chevron goes to the next page, and a dot jumps straight to that page. Both wrap around.
 
-On page 3, the card shows a slice of the site list at a time (1 row on a small 2x2 card, 2 rows on 4x2, 5 rows on 4x4) with a `‹ 1 / 2 ›` pager, so every site stays reachable without clipping on small cards. The slice is a view of the full list; every site is on page 3.
+On page 3, the card shows a slice of the site list at a time (1 row on a small 2x2 card, 2 rows on 4x2, 6 rows on 4x4) with a `‹ 1 / 2 ›` pager, so every site stays reachable without clipping on small cards. The slice is a view of the full list; every site is on page 3.
 
 ### Refresh
 
@@ -83,7 +83,9 @@ Rows depend on each site's consent banner, browser settings and traffic, so the 
 
 ## Build
 
-Requirements: JDK 17 and Android SDK platform 35 with build-tools 35.0.0. Gradle comes from the wrapper. The project pins AGP 8.7.3, Kotlin 2.0.21, Glance 1.1.1, WorkManager 2.9.1, minSdk 26, targetSdk 35. No paid services or libraries. Debug build only; no signing certificate is needed or suggested.
+Requirements: JDK 17 and Android SDK platform 35 with build-tools 35.0.0. Gradle comes from the wrapper. The project pins AGP 8.7.3, Kotlin 2.0.21, Glance 1.1.1, WorkManager 2.9.1, minSdk 26, targetSdk 35. No paid services or libraries. The debug build type is signed with the Android debug key. The release build type has no signing config and gives an unsigned APK; no signing certificate is needed or suggested.
+
+Both build types run R8 code shrinking and resource shrinking. The keep rules are in `app/proguard-rules.pro`. They keep the Glance tap callbacks (`NavAction`, `RefreshAction`), the WorkManager worker (`RefreshWorker`) and the widget receiver (`CloudflareWidgetReceiver`), because Android, Glance and WorkManager create those classes by name. Library resources are kept in English only (`resourceConfigurations += listOf("en")`); the app's own strings are English only.
 
 ```bash
 export JAVA_HOME=/path/to/jdk-17
@@ -92,7 +94,7 @@ export ANDROID_HOME=/path/to/android-sdk      # or write sdk.dir in local.proper
 ./gradlew lintDebug testDebugUnitTest
 ```
 
-The debug APK is written to `app/build/outputs/apk/debug/app-debug.apk`. `gradle.properties` uses small heaps (1 GB Gradle, 768 MB Kotlin daemon) so it also builds on a 4 GB machine without swap.
+The debug APK is written to `app/build/outputs/apk/debug/app-debug.apk` and the unsigned release APK to `app/build/outputs/apk/release/app-release-unsigned.apk`. `gradle.properties` uses small heaps (1 GB Gradle, 768 MB Kotlin daemon) so it also builds on a 4 GB machine without swap.
 
 ### Checks run on the build machine
 
@@ -100,10 +102,11 @@ These are the real results from the final clean run:
 
 | Command | Result |
 | --- | --- |
-| `./gradlew assembleDebug` | Passed (`BUILD SUCCESSFUL`), APK produced. |
-| `./gradlew lintDebug testDebugUnitTest` | Passed (`BUILD SUCCESSFUL`). 40 unit tests, 0 failures, 0 errors, 0 skipped. Lint: 0 errors, 15 warnings. |
+| `./gradlew clean assembleDebug assembleRelease lintDebug testDebugUnitTest` (v1.0.1) | Passed (`BUILD SUCCESSFUL`). 40 unit tests, 0 failures, 0 errors, 0 skipped. Lint: 0 errors, 7 warnings. Debug APK 3,906,444 bytes; unsigned release APK 2,376,292 bytes. |
 
-The lint warnings are: API-31-only widget attributes on a minSdk 26 app (`UnusedAttribute`, ignored on older Android), `allowBackup` deprecation, `mipmap-anydpi-v26` folder name, a long monochrome vector path, and newer-version suggestions for dependencies. None are errors.
+The 8 lint warnings fixed in v1.0.1 were: API-31-only widget attributes (`UnusedAttribute`; those attributes now live in `res/xml-v31/cloudflare_widget_info.xml`, the base file has only attributes for API 26+), a redundant activity label, the `mipmap-anydpi-v26` folder name (now `mipmap-anydpi`, since minSdk is 26), the long monochrome vector path (rewritten as 17 merged pixel runs, same 60 pixels), and an unused string (`widget_label`).
+
+The 7 remaining lint warnings are all `GradleDependency`, which only say that a newer library version exists: glance-appwidget 1.2.0, work-runtime-ktx 2.12.0, core-ktx 1.20.0, appcompat 1.8.0, material 1.14.0, activity-ktx 1.13.1 and lifecycle-runtime-ktx 2.11.1. They are left on purpose. These are upgrade suggestions, not defects. A proper fix means upgrading, and the newer AAR metadata shows core-ktx 1.20.0 needs compileSdk 37 and AGP 9.1.0, and activity-ktx 1.13.1 needs compileSdk 36 and AGP 8.9.1. Upgrading Glance, WorkManager, AppCompat or Material could also change how the card draws or behaves, and no phone or emulator is available here to check that.
 
 Unit tests cover:
 
@@ -117,12 +120,14 @@ The test JSON is fixed sample text in the same shapes as the live responses veri
 
 ## Install the APK
 
-Release page: <https://github.com/parth-soni-10/cloudflare-analytics-widget/releases/tag/v1.0.0>
+Release page: <https://github.com/parth-soni-10/cloudflare-analytics-widget/releases/tag/v1.0.1>
 
-Direct APK: <https://github.com/parth-soni-10/cloudflare-analytics-widget/releases/download/v1.0.0/cloudflare-analytics-widget-debug.apk>
+Direct APK: <https://github.com/parth-soni-10/cloudflare-analytics-widget/releases/download/v1.0.1/cloudflare-analytics-widget-debug.apk>
 
-- **APK size:** 8,687,896 bytes (8.29 MiB)
-- **SHA-256:** `b1c163e3d54785262e25b8707ae0d2724560f5f28df0f060698e46d5c95ae76d`
+- **APK size:** 3,906,444 bytes (3.73 MiB), down from 8,687,896 bytes (8.29 MiB) in v1.0.0
+- **SHA-256:** `fbfc94535d59116fa9632b919b9f59a5ccf1e460f9dab2f331fda351cefdd229`
+
+The asset keeps the v1.0.0 name and is still a debug build signed with the Android debug key, now built with R8 code shrinking, resource shrinking and English-only library resources. The repository has no GitHub Actions workflow, so release assets are built on the build machine and attached to the release by hand.
 
 To install:
 
@@ -146,13 +151,14 @@ Then open **Cloudflare Analytics**, paste the token, tap **Save token** (this fe
 
 **Checked for real on the build machine:**
 
-- Clean `./gradlew assembleDebug` and `./gradlew lintDebug testDebugUnitTest` both pass, with 40 passing unit tests.
+- Clean `./gradlew clean assembleDebug assembleRelease lintDebug testDebugUnitTest` passes with R8 and resource shrinking on, with 40 passing unit tests and lint 0 errors, 7 warnings.
+- The built APKs were inspected with `aapt2` and `apkanalyzer`: the manifest still has `MainActivity` and `CloudflareWidgetReceiver` with the widget provider meta-data (`xml/cloudflare_widget_info` in both the default and `v31` configurations), the launcher icons, `ic_pixel_cloud`, `ic_launcher_monochrome` and `activity_main` are present, and `NavAction`, `RefreshAction`, `RefreshWorker` and `CloudflareWidgetReceiver` are kept by name for reflection. The debug APK verifies as signed with the Android Debug key (`apksigner verify`); the release APK is unsigned, as expected.
 - The Cloudflare REST and GraphQL calls above were run against the live API with the attached token and returned real data.
 - The repository contains no token, account id, or env file (checked before commit).
 
 **Not checked:**
 
-- **No Android emulator or phone was available on the cloud build machine.** The APK was never installed or launched, and the widget was never placed on a home screen. That means the following are unverified by running them:
+- **No Android emulator or phone was available on the cloud build machine.** The APK was never installed or launched, and the widget was never placed on a home screen. The shrunk (R8) APK is therefore only checked by inspecting its contents and keep rules, not by running it. That means the following are unverified by running them:
   - how the card looks and whether text clips at 2x2, 4x2 or 4x4 cells;
   - the pixel art and icon rendering on a real launcher;
   - taps on the chevrons, dots, site rows, `↻`, and "Open settings";
@@ -160,7 +166,7 @@ Then open **Cloudflare Analytics**, paste the token, tap **Save token** (this fe
   - the settings screen flow (typing a token, Save, Refresh now, Clear, spinner);
   - the 12-hour WorkManager run and the no-token / no-network / API-error cards on a device;
   - light and dark themes (the card uses one deep-navy palette in both, but no screen was viewed).
-- No release build, no signing setup, no Play Store packaging.
+- Only the unsigned release build type exists (no signing config); no release workflow, no store build.
 
 **What to look at on the phone:**
 
